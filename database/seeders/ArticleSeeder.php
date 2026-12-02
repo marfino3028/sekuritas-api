@@ -7,19 +7,19 @@ use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
 /**
- * Seed artikel blog PT LiF Manajemen Investasi (halaman Blog / Artikel).
+ * Seed artikel blog demo HamzTech Reksa Dana (halaman Blog / Artikel).
  *
- * Isi = artikel asli lif-investasi.co.id (database/seeders/data/lif-articles.json).
- * Gambar sampul disajikan web depan di /images/lif/artikel/, jadi URL-nya disusun dari FRONTEND_URL.
+ * Isi = artikel edukasi buatan sendiri (database/seeders/data/hamztech-articles.json).
+ * Gambar sampul disajikan web depan di /images/hamztech/artikel/, jadi URL-nya disusun dari FRONTEND_URL.
  */
 class ArticleSeeder extends Seeder
 {
     public function run(): void
     {
-        $articles = json_decode(file_get_contents(__DIR__ . '/data/lif-articles.json'), true);
+        $articles = json_decode(file_get_contents(__DIR__ . '/data/hamztech-articles.json'), true);
         $frontend = rtrim(config('app.frontend_url'), '/');
 
-        // Contoh artikel generik dari migration create_articles_table — diganti artikel asli LiF
+        // Contoh artikel generik dari migration create_articles_table — diganti artikel demo HamzTech
         Article::whereIn('slug', [
             'ihsg-cetak-rekor-tembus-7400',
             'mengenal-reksa-dana-panduan-pemula',
@@ -39,13 +39,13 @@ class ArticleSeeder extends Seeder
                     'content'      => $a['content'],
                     'image_url'    => $frontend . $a['image'],
                     'author'       => $a['author'],
-                    'source'       => 'lif-investasi.co.id',
+                    'source'       => 'hamztech.my.id',
                     'is_published' => true,
                     'published_at' => Carbon::parse($a['published_at']),
                 ]
             );
         }
 
-        $this->command->info('Artikel blog LiF berhasil di-seed (' . count($articles) . ' artikel).');
+        $this->command->info('Artikel blog HamzTech berhasil di-seed (' . count($articles) . ' artikel).');
     }
 }

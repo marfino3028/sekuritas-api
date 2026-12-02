@@ -1,11 +1,11 @@
 @php $gold = '#E8762E'; $blue = '#1D5191'; @endphp
-<x-mail-layout title="Registrasi LiF Manajemen Investasi">
+<x-mail-layout title="Registrasi HamzTech Reksa Dana">
     <p style="margin:0 0 16px;">Kepada Nasabah Yang Terhormat / <em>Dear Valued Client</em>,</p>
 
     <p style="margin:0 0 16px;">
         Terima kasih telah melakukan pendaftaran Pembukaan Rekening Online pada
-        <strong>PT LiF Manajemen Investasi</strong>.<br>
-        <span style="color:#6b7280;"><em>Thank you for registering Online Account Opening with PT LiF Manajemen Investasi.</em></span>
+        <strong>HamzTech Manajer Investasi (Demo)</strong>.<br>
+        <span style="color:#6b7280;"><em>Thank you for registering Online Account Opening with HamzTech Manajer Investasi (Demo).</em></span>
     </p>
 
     <p style="margin:0 0 8px;">Berikut adalah konfirmasi pendaftaran Anda / <em>Following is the confirmation of your registration</em>:</p>
@@ -27,5 +27,5 @@
         <em>You can use this Email and Password to complete the data and upload the required documents.</em>
     </p>
 
-    <p style="margin:0;">Terima kasih,<br>Hormat kami, <strong>PT LiF Manajemen Investasi</strong></p>
+    <p style="margin:0;">Terima kasih,<br>Hormat kami, <strong>HamzTech Manajer Investasi (Demo)</strong></p>
 </x-mail-layout>

@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
      *
      * Yang di-seed:
      * 1. Akun staf CMS (super_admin, admin, admin_ops, finance)
-     * 2. 4 produk reksa dana PT LiF Manajemen Investasi
+     * 2. 4 produk reksa dana demo HamzTech Manajer Investasi
      * 3. Histori NAV 1 tahun untuk setiap produk
      */
     public function run(): void
@@ -37,9 +37,9 @@ class DatabaseSeeder extends Seeder
         $this->command->info('Database seeder selesai!');
         $adminPw = env('DEMO_ADMIN_PASSWORD') ? '(dari DEMO_ADMIN_PASSWORD)' : 'Admin@123456';
         $opsPw   = env('DEMO_OPS_PASSWORD') ? '(dari DEMO_OPS_PASSWORD)' : 'Ops@123456';
-        $this->command->info("Login CMS: superadmin@lif-demo.id & admin@lif-demo.id / {$adminPw}");
-        $this->command->info("Login CMS: ops@lif-demo.id & finance@lif-demo.id / {$opsPw}");
-        $this->command->info('Event demo: LIF-EXTRA-THR | LIF-BIK | LIF-LITERASI-KAMPUS | LIF-BOOKTALK');
+        $this->command->info("Login CMS: superadmin@mi-demo.id & admin@mi-demo.id / {$adminPw}");
+        $this->command->info("Login CMS: ops@mi-demo.id & finance@mi-demo.id / {$opsPw}");
+        $this->command->info('Event demo: HTM-NASABAH-BARU | HTM-INVESTASI-RUTIN | HTM-WEBINAR-LITERASI');
     }
 
     /**
@@ -48,10 +48,10 @@ class DatabaseSeeder extends Seeder
      *   ops@ & finance@       → DEMO_OPS_PASSWORD     (default Ops@123456)
      */
     public const STAFF_ACCOUNTS = [
-        ['email' => 'superadmin@lif-demo.id', 'name' => 'Super Admin',        'role' => User::ROLE_SUPER_ADMIN, 'phone' => '081234567890', 'pw' => 'admin'],
-        ['email' => 'admin@lif-demo.id',      'name' => 'Admin LiF',          'role' => User::ROLE_ADMIN,       'phone' => '081234567892', 'pw' => 'admin'],
-        ['email' => 'ops@lif-demo.id',        'name' => 'Admin Operasional',  'role' => User::ROLE_ADMIN_OPS,   'phone' => '081234567891', 'pw' => 'ops'],
-        ['email' => 'finance@lif-demo.id',    'name' => 'Staf Finance',       'role' => User::ROLE_FINANCE,     'phone' => '081234567893', 'pw' => 'ops'],
+        ['email' => 'superadmin@mi-demo.id', 'name' => 'Super Admin',        'role' => User::ROLE_SUPER_ADMIN, 'phone' => '081234567890', 'pw' => 'admin'],
+        ['email' => 'admin@mi-demo.id',      'name' => 'Admin HamzTech',          'role' => User::ROLE_ADMIN,       'phone' => '081234567892', 'pw' => 'admin'],
+        ['email' => 'ops@mi-demo.id',        'name' => 'Admin Operasional',  'role' => User::ROLE_ADMIN_OPS,   'phone' => '081234567891', 'pw' => 'ops'],
+        ['email' => 'finance@mi-demo.id',    'name' => 'Staf Finance',       'role' => User::ROLE_FINANCE,     'phone' => '081234567893', 'pw' => 'ops'],
     ];
 
     private function seedAdminUsers(): void
@@ -79,112 +79,111 @@ class DatabaseSeeder extends Seeder
     }
 
     /**
-     * Seed 4 reksa dana PT LiF Manajemen Investasi (data asli lif-investasi.co.id).
+     * Seed 4 reksa dana demo HamzTech Manajer Investasi (fiktif).
      */
     private function seedMutualFunds(): void
     {
-        // NAB/unit & return (1D, YTD, 1Y, 3Y) sesuai lif-investasi.co.id per 22 Sep 2026.
-        // AUM, risiko & kustodian dari Fund Fact Sheet Agustus 2026. Biaya = batas maksimum di prospektus.
+        // Produk fiktif untuk demo HamzTech Reksa Dana: angka NAB, AUM dan return hanya contoh.
         // base_nav = NAB ±1 tahun lalu (diturunkan dari return 1Y) untuk histori grafik.
         $navDate = Carbon::parse('2026-09-22');
-        $manager = 'PT LiF Manajemen Investasi';
+        $manager = 'HamzTech Manajer Investasi (Demo)';
 
         $products = [
             [
-                'fund_code'          => 'LBP',
-                'name'               => 'LiF Bond Plus',
+                'fund_code'          => 'HOP',
+                'name'               => 'HamzTech Obligasi Plus',
                 'investment_manager' => $manager,
-                'custodian_bank'     => 'PT Bank Mandiri (Persero) Tbk',
+                'custodian_bank'     => 'Bank Kustodian Demo A',
                 'fund_type'          => MutualFund::TYPE_FIXED_INCOME,
                 'risk_level'         => 2,
-                'nav_per_unit'       => 2210.7235,
+                'nav_per_unit'       => 1845.312,
                 'nav_date'           => $navDate,
                 'min_subscription'   => 100000,
                 'min_redemption_unit'=> 1,
                 'management_fee'     => 1.25,
                 'subscription_fee'   => 2.50,
                 'redemption_fee'     => 1.00,
-                'total_aum'          => 11629138393.78,
-                'performance_1yr'    => 2.36,
-                'performance_3yr'    => 13.80,
-                'performance_ytd'    => 0.02,
+                'total_aum'          => 9875000000.0,
+                'performance_1yr'    => 4.12,
+                'performance_3yr'    => 12.4,
+                'performance_ytd'    => 3.05,
                 'is_syariah'         => false,
                 'is_active'          => true,
-                'description'        => 'LiF Bond Plus bertujuan untuk memberikan suatu tingkat pengembalian investasi yang menarik dengan memanfaatkan peluang yang ada di Pasar Obligasi, Pasar Uang dan Pasar Saham dengan tingkat risiko yang minimal serta penekanan pada stabilitas investasi. Kebijakan investasi: 80–98% Efek bersifat utang, 0–18% Efek bersifat ekuitas, 2–20% instrumen pasar uang.',
-                'base_nav'           => 2159.7533,
-                'daily_change_pct'   => -0.20,
+                'description'        => 'HamzTech Obligasi Plus (produk demo) bertujuan memberikan tingkat pengembalian yang menarik dari Pasar Obligasi, Pasar Uang, dan sebagian kecil Pasar Saham dengan penekanan pada stabilitas. Kebijakan investasi: 80–98% Efek bersifat utang, 0–18% Efek bersifat ekuitas, 2–20% instrumen pasar uang.',
+                'base_nav'           => 1772.292,
+                'daily_change_pct'   => 0.03,
             ],
             [
-                'fund_code'          => 'LTFI',
-                'name'               => 'LiF Theologia Fixed Income',
+                'fund_code'          => 'HPT',
+                'name'               => 'HamzTech Pendapatan Tetap',
                 'investment_manager' => $manager,
-                'custodian_bank'     => 'PT Bank Negara Indonesia (Persero) Tbk',
+                'custodian_bank'     => 'Bank Kustodian Demo B',
                 'fund_type'          => MutualFund::TYPE_FIXED_INCOME,
                 'risk_level'         => 2,
-                'nav_per_unit'       => 1715.1946,
+                'nav_per_unit'       => 1532.8841,
                 'nav_date'           => $navDate,
                 'min_subscription'   => 100000,
                 'min_redemption_unit'=> 1,
                 'management_fee'     => 1.25,
                 'subscription_fee'   => 2.50,
                 'redemption_fee'     => 2.50,
-                'total_aum'          => 26183268639.37,
-                'performance_1yr'    => 2.55,
-                'performance_3yr'    => 17.08,
-                'performance_ytd'    => 0.95,
+                'total_aum'          => 18420000000.0,
+                'performance_1yr'    => 5.08,
+                'performance_3yr'    => 15.2,
+                'performance_ytd'    => 3.88,
                 'is_syariah'         => false,
                 'is_active'          => true,
-                'description'        => 'LiF Theologia Fixed Income (d/h Reksa Dana Corpus Theologia Fixed Income Fund) bertujuan untuk memberikan suatu tingkat pengembalian investasi yang menarik dengan memanfaatkan peluang yang ada di Pasar Obligasi dan Pasar Uang, serta memberikan donasi kepada Yayasan Lembaga Perguruan Tinggi Theologi di Indonesia. Kebijakan investasi: 80–100% Efek bersifat utang, 0–20% instrumen pasar uang. Peraih Best Mutual Fund Awards 2025 & 2026.',
-                'base_nav'           => 1672.5447,
-                'daily_change_pct'   => -0.04,
+                'description'        => 'HamzTech Pendapatan Tetap (produk demo) bertujuan memberikan pendapatan yang stabil melalui investasi pada Efek bersifat utang berkualitas dan instrumen pasar uang. Kebijakan investasi: 80–100% Efek bersifat utang, 0–20% instrumen pasar uang.',
+                'base_nav'           => 1458.765,
+                'daily_change_pct'   => 0.02,
             ],
             [
-                'fund_code'          => 'LMM',
-                'name'               => 'LiF Money Market',
+                'fund_code'          => 'HPU',
+                'name'               => 'HamzTech Pasar Uang',
                 'investment_manager' => $manager,
-                'custodian_bank'     => 'PT Bank KEB Hana Indonesia',
+                'custodian_bank'     => 'Bank Kustodian Demo A',
                 'fund_type'          => MutualFund::TYPE_MONEY_MARKET,
                 'risk_level'         => 1,
-                'nav_per_unit'       => 1108.0258,
+                'nav_per_unit'       => 1064.2215,
                 'nav_date'           => $navDate,
                 'min_subscription'   => 100000,
                 'min_redemption_unit'=> 1,
                 'management_fee'     => 0.50,
                 'subscription_fee'   => 0.00,
                 'redemption_fee'     => 0.00,
-                'total_aum'          => 11056557473.57,
-                'performance_1yr'    => 5.66,
-                'performance_3yr'    => null, // diluncurkan 11 Nov 2024
-                'performance_ytd'    => 4.01,
+                'total_aum'          => 15230000000.0,
+                'performance_1yr'    => 4.85,
+                'performance_3yr'    => null,
+                'performance_ytd'    => 3.92,
                 'is_syariah'         => false,
                 'is_active'          => true,
-                'description'        => 'LiF Money Market bertujuan untuk mempertahankan nilai investasi awal serta memperoleh likuiditas dan tingkat pengembalian yang sesuai dengan tingkat risiko yang dapat diterima, dengan penempatan portofolio investasi 100% pada instrumen pasar uang dalam negeri dan/atau Efek bersifat utang berjangka waktu tidak lebih dari 1 (satu) tahun dan/atau deposito.',
-                'base_nav'           => 1048.6710,
+                'description'        => 'HamzTech Pasar Uang (produk demo) bertujuan menjaga nilai investasi awal sekaligus memberikan likuiditas tinggi, dengan penempatan 100% pada instrumen pasar uang dalam negeri, Efek bersifat utang berjangka waktu kurang dari 1 tahun, dan/atau deposito.',
+                'base_nav'           => 1014.995,
                 'daily_change_pct'   => 0.01,
             ],
             [
-                'fund_code'          => 'LBO',
-                'name'               => 'LiF Balanced Optima',
+                'fund_code'          => 'HBO',
+                'name'               => 'HamzTech Berimbang Optima',
                 'investment_manager' => $manager,
-                'custodian_bank'     => 'PT Bank KEB Hana Indonesia',
+                'custodian_bank'     => 'Bank Kustodian Demo B',
                 'fund_type'          => MutualFund::TYPE_BALANCED,
                 'risk_level'         => 3,
-                'nav_per_unit'       => 1117.5116,
+                'nav_per_unit'       => 1186.4472,
                 'nav_date'           => $navDate,
                 'min_subscription'   => 100000,
                 'min_redemption_unit'=> 1,
                 'management_fee'     => 3.00,
                 'subscription_fee'   => 2.50,
                 'redemption_fee'     => 2.50,
-                'total_aum'          => 25670238039.82,
-                'performance_1yr'    => 8.93,
-                'performance_3yr'    => null, // diluncurkan 11 Nov 2024
-                'performance_ytd'    => 6.07,
+                'total_aum'          => 21640000000.0,
+                'performance_1yr'    => 9.35,
+                'performance_3yr'    => null,
+                'performance_ytd'    => 6.41,
                 'is_syariah'         => false,
                 'is_active'          => true,
-                'description'        => 'LiF Balanced Optima bertujuan untuk memberikan tingkat pendapatan investasi yang relatif stabil dengan risiko yang minimal dan terukur melalui investasi pada ekuitas, obligasi dan/atau Efek bersifat utang termasuk instrumen pasar uang.',
-                'base_nav'           => 1025.8988,
-                'daily_change_pct'   => -1.09,
+                'description'        => 'HamzTech Berimbang Optima (produk demo) bertujuan memberikan pertumbuhan nilai investasi jangka menengah dengan risiko terukur melalui alokasi seimbang pada saham, obligasi, dan instrumen pasar uang.',
+                'base_nav'           => 1085.026,
+                'daily_change_pct'   => -0.42,
             ],
         ];
 
@@ -312,19 +311,18 @@ class DatabaseSeeder extends Seeder
     {
         $admin = User::where('role', 'super_admin')->first();
 
-        // Diadaptasi dari promo & kegiatan asli LiF (Promo THR, Bulan Inklusi Keuangan, literasi keuangan kampus,
-        // Book Talk Gramedia). Tanggal dibuat relatif agar selalu aktif saat demo.
-        $manager = 'PT LiF Manajemen Investasi';
+        // Promo contoh untuk demo. Tanggal dibuat relatif agar selalu aktif saat demo.
+        $manager = 'HamzTech Manajer Investasi (Demo)';
         $events = [
             [
-                'code'               => 'LIF-EXTRA-THR',
-                'name'               => 'Promo Extra THR Reksa Dana LiF',
-                'description'        => "Hi B'LiFers! Investasikan THR Anda di Reksa Dana LiF. Pembelian pertama minimum Rp5.000.000 berhak mendapatkan \"THR\" berupa Unit Penyertaan Reksa Dana LiF senilai maksimal Rp100.000.",
+                'code'               => 'HTM-NASABAH-BARU',
+                'name'               => 'Promo Nasabah Baru HamzTech Reksa Dana',
+                'description'        => 'Buka rekening online dengan e-KTP dan lakukan pembelian pertama minimum Rp1.000.000 untuk mendapatkan bonus Unit Penyertaan. Promo contoh untuk demo.',
                 'investment_manager' => $manager,
-                'location'           => 'Online — Aplikasi & Website LiF',
+                'location'           => 'Online — Website & Aplikasi HamzTech Reksa Dana',
                 'event_type'         => Event::TYPE_OTHER,
                 'reward_quota'       => 100,
-                'reward_description' => 'Berlaku untuk investor baru, 1x transaksi pembelian per investor (tidak dapat diakumulasikan dan tidak berlaku kelipatan).',
+                'reward_description' => 'Bonus Unit Penyertaan senilai Rp50.000 untuk 100 investor baru pertama (1x per investor).',
                 'max_participants'   => null,
                 'start_at'           => Carbon::now()->subDay(), // sudah mulai
                 'end_at'             => Carbon::now()->addDays(30),
@@ -332,14 +330,14 @@ class DatabaseSeeder extends Seeder
                 'created_by'         => $admin?->id,
             ],
             [
-                'code'               => 'LIF-BIK',
-                'name'               => 'Promo Bulan Inklusi Keuangan — Reksa Dana LiF',
-                'description'        => 'Meriahkan Bulan Inklusi Keuangan dengan berinvestasi di Reksa Dana LiF. Setiap pembukaan rekening dan pembelian minimum Rp100.000 untuk investor baru berhak mendapatkan souvenir menarik dari LiF.',
+                'code'               => 'HTM-INVESTASI-RUTIN',
+                'name'               => 'Tantangan Investasi Rutin 3 Bulan',
+                'description'        => 'Berinvestasi rutin setiap bulan selama 3 bulan di reksa dana pilihan Anda dan dapatkan hadiah top up unit. Promo contoh untuk demo.',
                 'investment_manager' => $manager,
-                'location'           => 'Online & Kantor LiF, Menara Batavia Lt. 6, Jakarta Pusat',
+                'location'           => 'Online',
                 'event_type'         => Event::TYPE_OTHER,
                 'reward_quota'       => 200,
-                'reward_description' => 'Cash back berupa Top Up Unit Penyertaan senilai Rp100.000 untuk investor baru dengan pembelian minimum Rp1.000.000 (tidak berlaku kelipatan).',
+                'reward_description' => 'Top up Unit Penyertaan senilai Rp100.000 setelah 3 kali pembelian berturut-turut minimum Rp500.000.',
                 'max_participants'   => null,
                 'start_at'           => Carbon::now()->addDays(3),
                 'end_at'             => Carbon::now()->addDays(45),
@@ -347,32 +345,17 @@ class DatabaseSeeder extends Seeder
                 'created_by'         => $admin?->id,
             ],
             [
-                'code'               => 'LIF-LITERASI-KAMPUS',
-                'name'               => 'Literasi Keuangan: Smart Investment For A Better Life',
-                'description'        => 'Seminar literasi keuangan PT LiF Manajemen Investasi bersama mahasiswa: mengenal reksa dana, profil risiko, dan cara berinvestasi yang benar sejak dini.',
+                'code'               => 'HTM-WEBINAR-LITERASI',
+                'name'               => 'Webinar: Mulai Investasi Reksa Dana dari Rp100 Ribu',
+                'description'        => 'Webinar literasi keuangan: mengenal jenis reksa dana, profil risiko, dan cara memilih produk yang sesuai tujuan keuangan.',
                 'investment_manager' => $manager,
-                'location'           => 'Kampus mitra, Jakarta',
+                'location'           => 'Zoom',
                 'event_type'         => Event::TYPE_SEMINAR,
                 'reward_quota'       => 100,
-                'reward_description' => '100 peserta pertama yang membuka rekening reksa dana LiF mendapat Top Up Unit Penyertaan senilai Rp50.000.',
+                'reward_description' => '100 peserta pertama yang membuka rekening mendapat top up Unit Penyertaan senilai Rp25.000.',
                 'max_participants'   => 300,
                 'start_at'           => Carbon::now()->addDays(7),
                 'end_at'             => Carbon::now()->addDays(21),
-                'is_active'          => true,
-                'created_by'         => $admin?->id,
-            ],
-            [
-                'code'               => 'LIF-BOOKTALK',
-                'name'               => 'Book Talk & Investasi Bersama LiF',
-                'description'        => 'Bincang buku dan investasi bersama tim PT LiF Manajemen Investasi di Gramedia. Konsultasikan rencana keuangan Anda dan pelajari produk Reksa Dana LiF.',
-                'investment_manager' => $manager,
-                'location'           => 'Gramedia Jalma, Jakarta',
-                'event_type'         => Event::TYPE_BOOTH,
-                'reward_quota'       => 50,
-                'reward_description' => '50 pendaftar pertama yang berinvestasi di Reksa Dana LiF mendapat souvenir eksklusif LiF.',
-                'max_participants'   => 150,
-                'start_at'           => Carbon::now()->addDays(14),
-                'end_at'             => Carbon::now()->addDays(15),
                 'is_active'          => true,
                 'created_by'         => $admin?->id,
             ],
@@ -382,6 +365,6 @@ class DatabaseSeeder extends Seeder
             Event::updateOrCreate(['code' => $eventData['code']], $eventData);
         }
 
-        $this->command->info('✓ Seeded 4 demo events.');
+        $this->command->info('✓ Seeded 3 demo events.');
     }
 }

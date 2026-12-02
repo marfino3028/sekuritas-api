@@ -27,7 +27,7 @@ class CompleteAccountMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Lengkapi Akun — Dokumen Pembukaan Rekening LiF Manajemen Investasi');
+        return new Envelope(subject: 'Lengkapi Akun — Dokumen Pembukaan Rekening HamzTech Reksa Dana');
     }
 
     public function content(): Content
