@@ -43,7 +43,9 @@ RUN echo "opcache.enable=1" >> /usr/local/etc/php/conf.d/opcache.ini \
     && echo "opcache.max_accelerated_files=10000" >> /usr/local/etc/php/conf.d/opcache.ini \
     && echo "opcache.validate_timestamps=0" >> /usr/local/etc/php/conf.d/opcache.ini \
     && echo "upload_max_filesize=10M" >> /usr/local/etc/php/conf.d/upload.ini \
-    && echo "post_max_size=10M" >> /usr/local/etc/php/conf.d/upload.ini
+    && echo "post_max_size=10M" >> /usr/local/etc/php/conf.d/upload.ini \
+    # Bawaan hanya 5 proses: lima orang yang menunggu AI eKYC membuat seluruh API berhenti menjawab.
+    && printf '[www]\npm = ondemand\npm.max_children = 30\npm.process_idle_timeout = 30s\n' > /usr/local/etc/php-fpm.d/zz-sekuritas.conf
 
 WORKDIR /var/www/html
 
