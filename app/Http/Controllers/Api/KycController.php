@@ -176,6 +176,15 @@ class KycController extends Controller
             $kycData
         );
 
+        // Akun web dibuat hanya dengan email; nama dan nomor ponsel baru diketahui dari formulir ini
+        $nama = trim((string) data_get($request->additional_info, 'account.full_name'));
+        $hp   = preg_replace('/\D/', '', (string) data_get($request->additional_info, 'personal.phone'));
+        $hp   = str_starts_with($hp, '0') ? '62' . substr($hp, 1) : $hp;
+        $user->update(array_filter([
+            'name'  => $nama !== '' ? mb_substr($nama, 0, 120) : null,
+            'phone' => ! $user->phone && strlen($hp) >= 10 && strlen($hp) <= 15 && ! User::where('phone', $hp)->exists() ? $hp : null,
+        ]));
+
         $autoApproved
             ? \App\Support\Notify::kycApproved($user, auto: true)
             : \App\Support\Notify::kycSubmitted($user);

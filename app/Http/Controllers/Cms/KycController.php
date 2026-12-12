@@ -118,9 +118,9 @@ class KycController extends Controller
                 'ifua'         => $kyc->user?->ifua_number,
                 'risk_profile' => ['conservative' => 'Konservatif', 'moderate' => 'Moderat', 'aggressive' => 'Agresif']
                     [$kyc->user?->risk_profile_result ?? ''] ?? null,
-                'bank_name'      => data_get($kyc->additional_info, 'bank_name'),
-                'account_number' => data_get($kyc->additional_info, 'bank_account_number'),
-                'account_name'   => data_get($kyc->additional_info, 'bank_account_name'),
+                'bank_name'      => data_get($kyc->additional_info, 'bank_name') ?: data_get($kyc->additional_info, 'account.bank'),
+                'account_number' => data_get($kyc->additional_info, 'bank_account_number') ?: data_get($kyc->additional_info, 'account.bank_number'),
+                'account_name'   => data_get($kyc->additional_info, 'bank_account_name') ?: data_get($kyc->additional_info, 'account.bank_holder'),
                 // URL dokumen (frontend CMS memakai nama tanpa _path)
                 'ktp_photo'       => $url($kyc->ktp_photo_path),
                 'selfie_photo'    => $url($kyc->selfie_photo_path),
