@@ -29,7 +29,7 @@ class EkycFileStore
     /** Simpan file upload; kembalikan path relatif. */
     public static function put(int $userId, UploadedFile $file, string $kind): string
     {
-        $ext  = $file->getClientOriginalExtension() ?: 'bin';
+        $ext  = $file->extension() ?: 'bin'; // dari isi berkas, bukan nama kiriman pengguna
         $path = "ekyc/{$userId}/{$kind}/" . Str::uuid() . '.' . $ext;
 
         $binary = file_get_contents($file->getRealPath());

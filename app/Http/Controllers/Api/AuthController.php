@@ -187,6 +187,7 @@ class AuthController extends Controller
      */
     public function registerEmail(Request $request): JsonResponse
     {
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
         $validator = Validator::make($request->all(), [
             'name'     => 'nullable|string|max:120',
             'email'    => 'required|email|max:190',
@@ -202,7 +203,7 @@ class AuthController extends Controller
             ], 422);
         }
 
-        $existing = User::where('email', $request->email)->first();
+        $existing = User::whereRaw('lower(email) = ?', [$request->email])->first();
         if ($existing && $existing->status === User::STATUS_ACTIVE) {
             return response()->json([
                 'success' => false, 'message' => 'Email sudah terdaftar. Silakan login.',
@@ -388,6 +389,7 @@ class AuthController extends Controller
      */
     public function loginEmail(Request $request): JsonResponse
     {
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
         $validator = Validator::make($request->all(), [
             'email'    => 'required|email',
             'password' => 'required|string',
@@ -398,7 +400,7 @@ class AuthController extends Controller
             ], 422);
         }
 
-        $user = User::where('email', $request->email)->first();
+        $user = User::whereRaw('lower(email) = ?', [$request->email])->first();
         if (! $user || ! Hash::check($request->password, $user->password)) {
             return response()->json(['success' => false, 'message' => 'Email atau password salah.'], 401);
         }
@@ -434,12 +436,13 @@ class AuthController extends Controller
      */
     public function forgotPassword(Request $request): JsonResponse
     {
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
         $validator = Validator::make($request->all(), ['email' => 'required|email'], ['email.email' => 'Format email tidak valid.']);
         if ($validator->fails()) {
             return response()->json(['success' => false, 'message' => $validator->errors()->first(), 'errors' => $validator->errors()], 422);
         }
 
-        $user = User::where('email', $request->email)->first();
+        $user = User::whereRaw('lower(email) = ?', [$request->email])->first();
         if ($user && $user->role === User::ROLE_USER && $user->status !== User::STATUS_SUSPENDED) {
             $token = Str::random(64);
             Cache::put(self::resetKey($token), $user->id, now()->addMinutes(60));

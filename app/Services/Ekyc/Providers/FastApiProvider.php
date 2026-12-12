@@ -46,8 +46,15 @@ class FastApiProvider implements EkycProvider
             ->throw()
             ->json();
 
+        // Model bahasa kadang menjawab teks bebas saat foto bukan e-KTP ("Not visible", larik, kalimat panjang)
+        $res = array_merge($res, array_map(
+            fn ($v) => is_scalar($v) ? (mb_substr(trim((string) $v), 0, 250) ?: null) : null,
+            array_intersect_key($res, array_flip(['name', 'birth_place', 'birth_date', 'gender', 'address', 'religion', 'marital_status', 'occupation'])),
+        ));
+        $nik = preg_replace('/\s+/', '', is_scalar($res['nik'] ?? null) ? (string) $res['nik'] : '');
+
         return new OcrResult(
-            nik: $res['nik'] ?? null,
+            nik: preg_match('/^\d{16}$/', $nik) ? $nik : null,
             name: $res['name'] ?? null,
             birthPlace: $this->cleanBirthPlace($res['birth_place'] ?? null),
             birthDate: $this->normalizeDate($res['birth_date'] ?? null),
