@@ -122,7 +122,8 @@ Route::middleware(['auth:api'])->group(function () {
         Route::post('/verify-nik', [EkycController::class, 'verifyNik']);
         Route::post('/signature',  [EkycController::class, 'sign']);
         Route::post('/verify',     [EkycController::class, 'verify']);
-        Route::get('/status/{id}', [EkycController::class, 'status']);
+        Route::get('/status/{id}', [EkycController::class, 'status'])
+            ->withoutMiddleware('throttle:30,1')->middleware('throttle:120,1,ekyc-status'); // dipantau web tiap beberapa detik
     });
 
     // --------------------------------------------------------

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Mail\CompleteAccountMail;
 use App\Models\EkycResult;
 use App\Models\EkycSession;
+use App\Services\Ekyc\EkycAntrean;
 use App\Services\Ekyc\EkycService;
 use App\Services\Ekyc\SignatureService;
 use Illuminate\Http\JsonResponse;
@@ -44,6 +45,7 @@ class EkycController extends Controller
             'ip'         => $request->ip(),
             'user_agent' => $request->userAgent(),
         ]);
+        dispatch(fn () => EkycAntrean::hangatkan())->afterResponse();
 
         // Ambang skor ikut dikirim agar web/mobile bisa menampilkan lolos/tidak per pemeriksaan
         return $this->ok('Sesi eKYC dibuat.', $this->serialize($session) + ['thresholds' => config('ekyc.thresholds')], 201);
@@ -72,10 +74,12 @@ class EkycController extends Controller
         $session = $this->resolveSession($request->input('session_id'), $user->id, createIfMissing: true);
         if (! $session) return $this->notFound();
 
-        $path = $this->ekyc->storeUpload($user->id, $request->file('file'), 'ktp');
-        $doc  = $this->ekyc->runOcr($session, $path, $request->only([
-            'nik', 'name', 'birth_date', 'gender', 'address',
-        ]));
+        $path     = $this->ekyc->storeUpload($user->id, $request->file('file'), 'ktp');
+        $override = $request->only(['nik', 'name', 'birth_date', 'gender', 'address']);
+        if ($request->boolean('async')) {
+            return $this->antrekan($session, 'ocr', fn () => $this->ekyc->runOcr($session, $path, $override));
+        }
+        $doc = $this->ekyc->runOcr($session, $path, $override);
 
         return $this->ok('OCR KTP selesai.', [
             'session' => $this->serialize($session->fresh()),
@@ -102,6 +106,9 @@ class EkycController extends Controller
         if (! $session) return $this->notFound();
 
         $path   = $this->ekyc->storeUpload($user->id, $request->file('file'), 'selfie');
+        if ($request->boolean('async')) {
+            return $this->antrekan($session, 'liveness', fn () => $this->ekyc->runLiveness($session, $path));
+        }
         $selfie = $this->ekyc->runLiveness($session, $path);
 
         return $this->ok('Liveness diproses.', [
@@ -125,6 +132,9 @@ class EkycController extends Controller
         $session = $this->resolveSession($request->input('session_id'), JWTAuth::user()->id);
         if (! $session) return $this->notFound();
 
+        if ($request->boolean('async')) {
+            return $this->antrekan($session, 'face_match', fn () => $this->ekyc->runFaceMatch($session));
+        }
         $selfie = $this->ekyc->runFaceMatch($session);
 
         return $this->ok('Face match diproses.', [
@@ -228,10 +238,25 @@ class EkycController extends Controller
 
         if (! $session) return $this->notFound();
 
-        return $this->ok('OK', $this->serialize($session, full: true));
+        return $this->ok('OK', $this->serialize($session, full: true) + ['ai' => EkycAntrean::baca($session->id)]);
     }
 
     // ================= Helpers =================
+
+    /** Jawab 202 sekarang, kerjakan setelah jawaban terkirim; web memantau lewat /ekyc/status/{id}. */
+    private function antrekan(EkycSession $session, string $langkah, callable $kerja): JsonResponse
+    {
+        if ($session->isExpired()) {
+            throw new \RuntimeException('Sesi eKYC sudah kedaluwarsa. Mulai ulang.');
+        }
+        $tiket = EkycAntrean::daftar($session, $langkah);
+        dispatch(fn () => EkycAntrean::jalankan($session, $langkah, $tiket, $kerja))->afterResponse();
+
+        return $this->ok('Foto diterima, menunggu pemeriksaan AI.', [
+            'session' => $this->serialize($session),
+            'ai'      => EkycAntrean::baca($session->id),
+        ], 202);
+    }
 
     private function resolveSession(?string $id, int $userId, bool $createIfMissing = false): ?EkycSession
     {
