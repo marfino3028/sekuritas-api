@@ -100,6 +100,18 @@ class EkycAntreanTest extends TestCase
         $this->assertSame('antre', EkycAntrean::baca($this->sesi)['ocr']['status']);
     }
 
+    public function test_posisi_sesuai_urutan_datang_dan_pekerjaan_mati_dilewati(): void
+    {
+        $sesi = \App\Models\EkycSession::find($this->sesi);
+        EkycAntrean::daftar($sesi, 'ocr');
+        EkycAntrean::daftar($sesi, 'liveness');
+        $this->assertSame(0, EkycAntrean::baca($this->sesi)['ocr']['posisi']);
+        $this->assertSame(1, EkycAntrean::baca($this->sesi)['liveness']['posisi']);
+
+        $this->travel(20)->seconds(); // proses pertama berhenti memberi kabar
+        $this->assertSame(0, EkycAntrean::baca($this->sesi)['liveness']['posisi']);
+    }
+
     public function test_email_tidak_peka_huruf_besar(): void
     {
         config(['mail.default' => 'log']);

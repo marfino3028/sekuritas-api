@@ -29,6 +29,9 @@ class EkycAntrean
 
     private const DAFTAR = 'ekyc_antrean';
 
+    /** Pekerjaan menunggu yang tidak memberi denyut selama ini dianggap mati dan dilewati (detik). */
+    private const DENYUT = 15;
+
     private static function kunci(string $sessionId, string $langkah): string
     {
         return "ekyc_ai_{$sessionId}_{$langkah}";
@@ -39,7 +42,7 @@ class EkycAntrean
     {
         $tiket = (string) Str::uuid();
         self::tulis($session->id, $langkah, ['tiket' => $tiket, 'status' => 'antre', 'mulai' => now()->timestamp, 'giliran' => null]);
-        self::ubahDaftar(fn (array $d) => $d + [$tiket => now()->timestamp]);
+        self::ubahDaftar(fn (array $d) => $d + [$tiket => ['sejak' => now()->timestamp, 'denyut' => now()->timestamp, 'kerja' => false]]);
 
         return $tiket;
     }
@@ -51,12 +54,21 @@ class EkycAntrean
         set_time_limit(0);
         $batas = now()->timestamp + self::BATAS;
         $lock  = Cache::lock('ekyc_ai_lock', self::BATAS);
+        $pegang = false;
 
         try {
-            $lock->block(self::BATAS);
-            if (! self::masihBerlaku($session->id, $langkah, $tiket)) {
-                return;
+            // Giliran sesuai urutan datang, supaya angka "n foto di depan Anda" benar
+            while (self::posisi($tiket) > 0 || ! ($pegang = $lock->get())) {
+                if (! self::masihBerlaku($session->id, $langkah, $tiket)) {
+                    return;
+                }
+                if (now()->timestamp >= $batas) {
+                    throw new ConnectionException('Antrean AI eKYC melewati batas tunggu');
+                }
+                self::denyut($tiket);
+                usleep(1_000_000);
             }
+            self::denyut($tiket, true);
             self::tungguAi($batas);
             if (! self::masihBerlaku($session->id, $langkah, $tiket)) {
                 return;
@@ -70,7 +82,9 @@ class EkycAntrean
             Log::warning('Pekerjaan AI eKYC gagal: ' . $e->getMessage(), ['session' => $session->id, 'langkah' => $langkah]);
             self::perbarui($session->id, $langkah, $tiket, ['status' => 'gagal'] + EkycGalat::untuk($e, $langkah === 'face_match'));
         } finally {
-            $lock->release();
+            if ($pegang) {
+                $lock->release();
+            }
             self::ubahDaftar(function (array $d) use ($tiket) {
                 unset($d[$tiket]);
 
@@ -176,12 +190,23 @@ class EkycAntrean
         });
     }
 
+    /** Jumlah pekerjaan hidup yang datang lebih dulu. */
     private static function posisi(string $tiket): int
     {
-        $urut = array_keys(Cache::get(self::DAFTAR, []));
-        $i    = array_search($tiket, $urut, true);
+        $depan = 0;
+        foreach (Cache::get(self::DAFTAR, []) as $t => $k) {
+            if ($t === $tiket) {
+                return $depan;
+            }
+            $depan += (int) ($k['kerja'] || now()->timestamp - $k['denyut'] < self::DENYUT);
+        }
 
-        return $i === false ? 0 : $i;
+        return 0;
+    }
+
+    private static function denyut(string $tiket, bool $kerja = false): void
+    {
+        self::ubahDaftar(fn (array $d) => isset($d[$tiket]) ? [...$d, $tiket => ['denyut' => now()->timestamp, 'kerja' => $kerja] + $d[$tiket]] : $d);
     }
 
     private static function masihBerlaku(string $sessionId, string $langkah, string $tiket): bool
@@ -205,7 +230,7 @@ class EkycAntrean
     private static function ubahDaftar(callable $ubah): void
     {
         Cache::lock(self::DAFTAR . '_lock', 5)->block(5, function () use ($ubah) {
-            $segar = array_filter(Cache::get(self::DAFTAR, []), fn ($t) => now()->timestamp - $t < self::BATAS + 60);
+            $segar = array_filter(Cache::get(self::DAFTAR, []), fn ($k) => now()->timestamp - $k['sejak'] < self::BATAS + 60);
             Cache::put(self::DAFTAR, $ubah($segar), now()->addHours(2));
         });
     }
