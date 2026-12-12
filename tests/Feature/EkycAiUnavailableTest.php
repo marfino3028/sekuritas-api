@@ -65,4 +65,16 @@ class EkycAiUnavailableTest extends TestCase
             ->assertCreated()
             ->assertJsonStructure(['data' => ['thresholds' => ['ocr', 'liveness', 'face_match', 'auto_approve', 'min_reject']]]);
     }
+
+    public function test_sesi_kedaluwarsa_membalas_pesan_jelas_bukan_500(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create(['status' => User::STATUS_PENDING]);
+        $h = ['Authorization' => 'Bearer ' . JWTAuth::fromUser($user), 'Accept' => 'application/json'];
+        $id = $this->withHeaders($h)->postJson('/api/ekyc/session')->json('data.id');
+        $this->travel(61)->minutes();
+
+        $this->withHeaders($h)->post('/api/ekyc/ocr', ['session_id' => $id, 'file' => UploadedFile::fake()->createWithContent('ktp.jpg', str_repeat('K', 60 * 1024))])
+            ->assertStatus(409)->assertJsonPath('message', 'Sesi eKYC sudah kedaluwarsa. Mulai ulang.');
+    }
 }
