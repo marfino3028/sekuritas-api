@@ -27,7 +27,7 @@ class DashboardController extends Controller
         return response()->json([
             'success'          => true,
             'total_users'      => (clone $nasabah)->count(),
-            'pending_kyc'      => Kyc::where('status', 'pending')->count(),
+            'pending_kyc'      => Kyc::where('status', 'pending')->whereNotNull('submitted_at')->count(),
             'active_investors' => Portfolio::where('total_units', '>', 0)->distinct('user_id')->count('user_id'),
             'total_aum'        => (float) $aum,
             'transactions_today' => Transaction::whereDate('created_at', today())->count(),

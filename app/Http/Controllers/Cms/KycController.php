@@ -40,6 +40,7 @@ class KycController extends Controller
     public function index(Request $request): JsonResponse
     {
         $query = Kyc::with(['user:id,name,email,phone,status,sid_status,sid_number,created_at'])
+            ->whereNotNull('submitted_at') // unggahan yang belum dikirim nasabah bukan antrean Ops
             ->latest('submitted_at');
 
         // Filter status: all (default), pending, approved, rejected,
@@ -66,7 +67,7 @@ class KycController extends Controller
 
         // Statistik ringkas
         $stats = [
-            'pending'  => Kyc::where('status', 'pending')->count(),
+            'pending'  => Kyc::where('status', 'pending')->whereNotNull('submitted_at')->count(),
             'approved' => Kyc::where('status', 'approved')->count(),
             'rejected' => Kyc::where('status', 'rejected')->count(),
             'sid_pending' => Kyc::where('status', 'approved')
