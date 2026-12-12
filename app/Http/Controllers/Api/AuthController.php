@@ -446,7 +446,8 @@ class AuthController extends Controller
         if ($user && $user->role === User::ROLE_USER && $user->status !== User::STATUS_SUSPENDED) {
             $token = Str::random(64);
             Cache::put(self::resetKey($token), $user->id, now()->addMinutes(60));
-            \App\Support\Notify::passwordReset($user, $token);
+            // Dikirim setelah jawaban terkirim, supaya lama jawaban tidak membocorkan email mana yang terdaftar
+            dispatch(fn () => \App\Support\Notify::passwordReset($user, $token))->afterResponse();
         }
 
         return response()->json([
