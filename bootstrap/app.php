@@ -61,6 +61,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return response()->json(['success' => false, 'code' => $code, 'message' => $message], 422);
         };
+        // Sesi eKYC kedaluwarsa atau langkah belum lengkap: pesan aslinya yang tampil, bukan "Server Error" 500
+        $exceptions->render(fn (\RuntimeException $e, $request) => $e::class === \RuntimeException::class && $request->is('api/ekyc/*')
+            ? response()->json(['success' => false, 'message' => $e->getMessage()], 409) : null);
         $exceptions->render(fn (\Illuminate\Http\Client\ConnectionException $e, $request) => $aiDown($e, $request));
         $exceptions->render(fn (\Illuminate\Http\Client\RequestException $e, $request) => $aiRejected($e, $request));
     })->create();
