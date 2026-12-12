@@ -242,8 +242,8 @@ class EkycService
     private function syncToKyc(EkycSession $session, EkycDocument $doc): void
     {
         try {
-            Kyc::updateOrCreate(
-                ['user_id' => $session->user_id],
+            Kyc::simpan(
+                $session->user_id,
                 array_filter([
                     'nik'               => $doc->nik,
                     'birth_date'        => $doc->birth_date,

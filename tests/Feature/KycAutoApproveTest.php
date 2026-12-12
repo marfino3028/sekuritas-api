@@ -105,4 +105,13 @@ class KycAutoApproveTest extends TestCase
             ->assertJsonPath('data.status', Kyc::STATUS_PENDING);
         Mail::assertSent(NotificationMail::class, fn ($m) => str_contains($m->subjectLine, 'Diterima'));
     }
+
+    public function test_dokumen_yang_diunggah_bersamaan_tetap_satu_baris(): void
+    {
+        // Baris dibuat permintaan lain tepat sesudah permintaan ini mulai
+        \App\Models\Kyc::simpan($this->user->id, ['npwp_photo_path' => 'a.jpg'], ['status' => 'pending']);
+        \App\Models\Kyc::simpan($this->user->id, ['bank_book_photo_path' => 'b.jpg'], ['status' => 'pending']);
+        $this->assertSame(1, \App\Models\Kyc::where('user_id', $this->user->id)->count());
+        $this->assertSame('a.jpg', \App\Models\Kyc::milik($this->user->id)->npwp_photo_path);
+    }
 }

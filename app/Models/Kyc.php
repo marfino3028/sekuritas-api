@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class Kyc extends Model
 {
@@ -17,6 +18,28 @@ class Kyc extends Model
     const STATUS_PENDING  = 'pending';
     const STATUS_APPROVED = 'approved';
     const STATUS_REJECTED = 'rejected';
+
+    /**
+     * Satu nasabah = satu baris. Web mengunggah beberapa dokumen bersamaan; tanpa kunci, dua permintaan
+     * sama-sama membuat baris baru, lalu pengajuan ditolak "NIK sudah terdaftar" oleh baris miliknya sendiri.
+     *
+     * @param array $nilai  disimpan selalu
+     * @param array $bawaan hanya dipakai bila baris belum ada
+     */
+    public static function simpan(int $userId, array $nilai, array $bawaan = []): self
+    {
+        return Cache::lock("kyc_simpan_{$userId}", 10)->block(10, function () use ($userId, $nilai, $bawaan) {
+            $kyc = self::milik($userId) ?? new self(['user_id' => $userId] + $bawaan);
+            $kyc->fill($nilai)->save();
+
+            return $kyc;
+        });
+    }
+
+    public static function milik(int $userId): ?self
+    {
+        return self::where('user_id', $userId)->oldest('id')->first();
+    }
 
     protected $fillable = [
         'user_id',

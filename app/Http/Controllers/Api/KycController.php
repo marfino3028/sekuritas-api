@@ -60,11 +60,6 @@ class KycController extends Controller
         );
 
         // Update path di tabel KYC (buat record jika belum ada)
-        $kyc = Kyc::firstOrCreate(
-            ['user_id' => $user->id],
-            ['status' => Kyc::STATUS_PENDING]
-        );
-
         $fieldMap = [
             'ktp'       => 'ktp_photo_path',
             'selfie'    => 'selfie_photo_path',
@@ -73,7 +68,7 @@ class KycController extends Controller
             'signature' => 'signature_path',
             'paraf'     => 'paraf_path',
         ];
-        $kyc->update([$fieldMap[$type] => $path]);
+        Kyc::simpan($user->id, [$fieldMap[$type] => $path], ['status' => Kyc::STATUS_PENDING]);
 
         return response()->json([
             'success' => true,
@@ -98,7 +93,7 @@ class KycController extends Controller
         $user = JWTAuth::user();
 
         // Cek apakah KYC sudah approved
-        $existingKyc = Kyc::where('user_id', $user->id)->first();
+        $existingKyc = Kyc::milik($user->id);
         if ($existingKyc && $existingKyc->status === Kyc::STATUS_APPROVED) {
             return response()->json([
                 'success' => false,
@@ -133,7 +128,7 @@ class KycController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Validasi data KYC gagal',
+                'message' => $validator->errors()->first(),
                 'errors'  => $validator->errors(),
             ], 422);
         }
@@ -171,10 +166,7 @@ class KycController extends Controller
             'rejected_reason' => null,
         ]);
 
-        $kyc = Kyc::updateOrCreate(
-            ['user_id' => $user->id],
-            $kycData
-        );
+        $kyc = Kyc::simpan($user->id, $kycData);
 
         $autoApproved
             ? \App\Support\Notify::kycApproved($user, auto: true)
@@ -222,7 +214,7 @@ class KycController extends Controller
     public function show(): JsonResponse
     {
         $user = JWTAuth::user();
-        $kyc  = Kyc::where('user_id', $user->id)->first();
+        $kyc  = Kyc::milik($user->id);
 
         if (!$kyc) {
             return response()->json([
