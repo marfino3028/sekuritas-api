@@ -425,6 +425,68 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Lupa password (web): kirim tautan atur ulang ke email.
+     * POST /auth/forgot-password  body: { email }
+     *
+     * Jawaban selalu sama, terdaftar atau tidak, supaya daftar email nasabah tidak bisa ditebak.
+     * Token disimpan sebagai hash di cache selama 60 menit dan hanya bisa dipakai sekali.
+     */
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), ['email' => 'required|email'], ['email.email' => 'Format email tidak valid.']);
+        if ($validator->fails()) {
+            return response()->json(['success' => false, 'message' => $validator->errors()->first(), 'errors' => $validator->errors()], 422);
+        }
+
+        $user = User::where('email', $request->email)->first();
+        if ($user && $user->role === User::ROLE_USER && $user->status !== User::STATUS_SUSPENDED) {
+            $token = Str::random(64);
+            Cache::put(self::resetKey($token), $user->id, now()->addMinutes(60));
+            \App\Support\Notify::passwordReset($user, $token);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Jika email itu terdaftar, tautan untuk membuat password baru sudah kami kirim. Tautannya berlaku 60 menit.',
+        ]);
+    }
+
+    /**
+     * Simpan password baru memakai token dari email.
+     * POST /auth/reset-password  body: { token, password }
+     */
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'token'    => 'required|string',
+            'password' => 'required|string|min:8',
+        ], ['password.min' => 'Password minimal 8 karakter.']);
+        if ($validator->fails()) {
+            return response()->json(['success' => false, 'message' => $validator->errors()->first(), 'errors' => $validator->errors()], 422);
+        }
+
+        // pull: token langsung hangus, tidak bisa dipakai dua kali
+        $userId = Cache::pull(self::resetKey($request->token));
+        $user   = $userId ? User::find($userId) : null;
+        if (! $user || $user->status === User::STATUS_SUSPENDED) {
+            return response()->json(['success' => false, 'message' => 'Tautan tidak berlaku atau sudah dipakai. Minta tautan baru.'], 400);
+        }
+
+        $user->update(['password' => Hash::make($request->password)]);
+        // Akun yang belum diaktivasi ikut aktif: membuka tautan ini membuktikan kepemilikan email
+        if ($user->status === User::STATUS_PENDING) {
+            $user->update(['status' => User::STATUS_ACTIVE, 'email_verified_at' => Carbon::now(), 'activated_at' => Carbon::now(), 'activation_token' => null]);
+        }
+
+        return response()->json(['success' => true, 'message' => 'Password baru tersimpan. Silakan masuk.']);
+    }
+
+    private static function resetKey(string $token): string
+    {
+        return 'reset_password_' . hash('sha256', $token);
+    }
+
     private function formatUser(User $user, bool $withDetails = false): array
     {
         $data = [

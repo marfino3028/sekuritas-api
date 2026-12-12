@@ -52,6 +52,8 @@ Route::prefix('auth')->middleware('throttle:10,1')->group(function () {
     Route::post('/activate',    [AuthController::class, 'activate']);          // aktivasi via token email
     Route::post('/login',       [AuthController::class, 'login']);
     Route::post('/login-email', [AuthController::class, 'loginEmail']);        // web: email + password
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+    Route::post('/reset-password',  [AuthController::class, 'resetPassword']);
 });
 
 // ============================================================

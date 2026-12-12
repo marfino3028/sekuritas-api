@@ -49,6 +49,14 @@ class Notify
         ], ['Email' => $user->email], ['label' => 'Masuk & Buka Rekening', 'url' => self::url('/login')]);
     }
 
+    public static function passwordReset(User $user, string $token): void
+    {
+        self::send($user, 'Buat Password Baru', [
+            'Kami menerima permintaan untuk mengganti password akun Anda.',
+            'Tekan tombol di bawah dalam 60 menit. Abaikan email ini bila Anda tidak memintanya; password lama tetap berlaku.',
+        ], [], ['label' => 'Buat Password Baru', 'url' => self::url('/lupa-sandi?token=' . $token)]);
+    }
+
     public static function kycSubmitted(User $user): void
     {
         self::send($user, 'Pengajuan Pembukaan Rekening Diterima', [
